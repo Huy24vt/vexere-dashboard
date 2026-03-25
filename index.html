@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VeXeRe Portfolio Dashboard — Executive Overview</title>
+  <meta name="description"
+    content="Executive marketplace dashboard for demand, conversion, sales, and route performance." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+  <style>
+    .card-head p {
+      display: none !important;
+    }
+
+    .insight-strip {
+      display: none !important;
+    }
+
+    .brand-card p,
+    .hero-copy,
+    .filter-note {
+      font-size: 14px;
+      line-height: 1.55;
+    }
+
+    .hero-copy {
+      max-width: 760px;
+    }
+
+    .page-footer span:first-child {
+      opacity: 0.88;
+    }
+
+    /* White-background contrast fixes */
+    body,
+    .main-content,
+    .chart-card,
+    .badge-card,
+    .filter-bar,
+    .data-table,
+    .notes-list,
+    .page-footer {
+      color: #0F172A;
+    }
+
+    .card-head h3,
+    .hero h2,
+    .eyebrow,
+    .brand-card h1,
+    .brand-kicker,
+    .badge-card strong,
+    .filter-group label,
+    .filter-note,
+    .data-table th,
+    .data-table td,
+    .notes-list,
+    .page-footer span {
+      color: #0F172A !important;
+    }
+
+    .badge-card span,
+    .hero-copy,
+    .brand-card p,
+    .nav-link small,
+    .card-head p {
+      color: #475569 !important;
+    }
+
+    .filter-group input,
+    .filter-group select,
+    .btn {
+      color: #0F172A;
+    }
+
+    .chart .gtitle,
+    .chart .xtitle,
+    .chart .ytitle,
+    .chart .legendtext,
+    .chart .xtick text,
+    .chart .ytick text,
+    .chart .hovertext,
+    .chart text {
+      fill: #0F172A !important;
+    }
+
+    #overviewFunnelChart {
+      min-height: 400px;
+    }
+
+    #overviewRegionChart {
+      min-height: 360px;
+    }
+
+    #opsOperatorChart {
+      min-height: 470px;
+    }
+  </style>
+</head>
+
+<body data-page="overview">
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div>
+        <div class="brand-card">
+          <div class="brand-logo-wrap">
+            <div>
+              <div class="brand-kicker">Executive Dashboard</div>
+              <h1>VeXeRe Marketplace BI</h1>
+            </div>
+          </div>
+          <p>Marketplace performance overview across demand, conversion, sales, and route mix.</p>
+        </div>
+
+        <nav class="nav-links">
+          <a class="nav-link active" href="index.html">
+            <span>01</span>
+            <div>
+              <strong>Executive Overview</strong>
+              <small>Core KPIs & trends</small>
+            </div>
+          </a>
+          <a class="nav-link" href="operations.html">
+            <span>02</span>
+            <div>
+              <strong>Route & Operator Diagnostics</strong>
+              <small>Routes, pricing & operators</small>
+            </div>
+          </a>
+        </nav>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="pill pill-accent">47 routes</div>
+        <div class="pill">20 operators</div>
+        <div class="pill">365 days</div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <section class="hero hero-vexere">
+        <div>
+          <div class="eyebrow">Marketplace Performance</div>
+          <h2>Executive Overview</h2>
+          <p class="hero-copy">Performance summary for demand, conversion, revenue, and network mix.</p>
+        </div>
+      </section>
+
+      <section class="filter-bar filter-bar-market">
+        <div class="filter-group">
+          <label for="overviewStartDate">Start date</label>
+          <input id="overviewStartDate" type="date" />
+        </div>
+        <div class="filter-group">
+          <label for="overviewEndDate">End date</label>
+          <input id="overviewEndDate" type="date" />
+        </div>
+        <div class="filter-group filter-group-wide">
+          <label>Scope</label>
+          <div class="filter-note">All visuals follow the selected date range.</div>
+        </div>
+        <div class="filter-actions">
+          <button id="overviewResetBtn" class="btn btn-secondary">Reset</button>
+          <button id="overviewApplyBtn" class="btn btn-primary">Apply</button>
+        </div>
+      </section>
+
+      <section class="insight-strip" id="overviewInsightStrip"></section>
+      <section class="kpi-grid kpi-grid-wide" id="overviewKpiGrid"></section>
+
+      <section class="chart-grid chart-grid-2">
+        <article class="chart-card span-2">
+          <div class="card-head">
+            <div>
+              <h3>Demand & Conversion</h3>
+            </div>
+          </div>
+          <div id="overviewDemandChart" class="chart"></div>
+        </article>
+
+        <article class="chart-card">
+          <div class="card-head">
+            <div>
+              <h3>Gross Sales vs Platform Revenue</h3>
+            </div>
+          </div>
+          <div id="overviewRevenueChart" class="chart"></div>
+        </article>
+
+        <article class="chart-card">
+          <div class="card-head">
+            <div>
+              <h3>Booking Funnel</h3>
+            </div>
+          </div>
+          <div id="overviewFunnelChart" class="chart"></div>
+        </article>
+      </section>
+
+      <section class="chart-grid chart-grid-2">
+        <article class="chart-card">
+          <div class="card-head">
+            <div>
+              <h3>Monthly Performance</h3>
+            </div>
+          </div>
+          <div id="overviewMonthlyChart" class="chart"></div>
+        </article>
+
+        <article class="chart-card">
+          <div class="card-head">
+            <div>
+              <h3>Regional Performance</h3>
+            </div>
+          </div>
+          <div id="overviewRegionChart" class="chart"></div>
+        </article>
+      </section>
+
+      <section class="chart-grid chart-grid-2">
+        <article class="chart-card">
+          <div class="card-head">
+            <div>
+              <h3>Channel & Route Mix</h3>
+            </div>
+          </div>
+          <div class="mini-chart-grid">
+            <div id="overviewChannelChart" class="chart chart-compact"></div>
+            <div id="overviewRouteTypeChart" class="chart chart-compact"></div>
+          </div>
+        </article>
+
+        <article class="chart-card">
+          <div class="card-head">
+            <div>
+              <h3>Top Routes by Sales</h3>
+            </div>
+          </div>
+          <div id="overviewTopRoutesChart" class="chart tall-chart"></div>
+        </article>
+      </section>
+
+      <section class="chart-grid chart-grid-2">
+        <article class="chart-card">
+          <div class="card-head">
+            <div>
+              <h3>Route Action Queue</h3>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table" id="overviewRouteTable">
+              <thead>
+                <tr>
+                  <th>Route</th>
+                  <th>Action</th>
+                  <th>Sales</th>
+                  <th>Conv.</th>
+                  <th>Fill</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </article>
+
+        <article class="chart-card">
+          <div class="card-head">
+            <div>
+              <h3>Route Performance Snapshot</h3>
+            </div>
+          </div>
+          <div id="overviewRouteSnapshotChart" class="chart tall-chart"></div>
+        </article>
+      </section>
+
+
+      <div id="overviewRoadmapList" style="display:none !important;"></div>
+
+      <footer class="page-footer">
+        <span>Marketplace performance dashboard</span>
+        <span id="footerTimestamp"></span>
+      </footer>
+    </main>
+  </div>
+
+  <script src="assets/js/common.js"></script>
+  <script src="assets/js/overview.js"></script>
+  <script>
+    (function () {
+      const chartIds = [
+        'overviewDemandChart',
+        'overviewRevenueChart',
+        'overviewFunnelChart',
+        'overviewMonthlyChart',
+        'overviewRegionChart',
+        'overviewChannelChart',
+        'overviewRouteTypeChart',
+        'overviewTopRoutesChart',
+        'overviewRouteSnapshotChart',
+        'opsScatterChart',
+        'opsOpportunityChart',
+        'opsHeatmapChart',
+        'opsTargetChart',
+        'opsOperatorChart'
+      ];
+
+      const palette = ['#2563EB', '#10B981', '#8B5CF6', '#F59E0B', '#EF4444', '#06B6D4', '#14B8A6', '#EC4899'];
+      const dashMap = ['solid', 'dash', 'dot', 'longdash', 'dashdot', 'solid', 'dash', 'dot'];
+      const funnelStageColors = ['#2563EB', '#38BDF8', '#10B981', '#F59E0B', '#F97316', '#8B5CF6'];
+      const heatmapScale = [
+        [0, '#DBEAFE'],
+        [0.2, '#93C5FD'],
+        [0.4, '#38BDF8'],
+        [0.6, '#34D399'],
+        [0.8, '#FBBF24'],
+        [1, '#F97316']
+      ];
+
+      function isNumeric(value) {
+        return Number.isFinite(Number(value));
+      }
+
+      function getTraceStyle(el, trace, idx) {
+        const isDemandChart = el.id === 'overviewDemandChart';
+
+        if (isDemandChart) {
+          const demandPalette = [
+            { color: '#2563EB', dash: 'solid', width: 3.5 },
+            { color: '#10B981', dash: 'solid', width: 4.25 },
+            { color: '#8B5CF6', dash: 'dash', width: 3.75 },
+            { color: '#F59E0B', dash: 'dot', width: 3.5 }
+          ];
+          return demandPalette[idx % demandPalette.length];
+        }
+
+        return {
+          color: palette[idx % palette.length],
+          dash: dashMap[idx % dashMap.length],
+          width: 3.5
+        };
+      }
+
+      function getNumericSeries(trace) {
+        if (Array.isArray(trace.values) && trace.values.some(isNumeric)) {
+          return { key: 'values', values: trace.values.map((v) => Math.max(0, Number(v) || 0)) };
+        }
+        if (Array.isArray(trace.x) && trace.x.some(isNumeric)) {
+          return { key: 'x', values: trace.x.map((v) => Math.max(0, Number(v) || 0)) };
+        }
+        if (Array.isArray(trace.y) && trace.y.some(isNumeric)) {
+          return { key: 'y', values: trace.y.map((v) => Math.max(0, Number(v) || 0)) };
+        }
+        return null;
+      }
+
+      function normalizeFunnelValues(values) {
+        if (!values.length) return null;
+
+        const base = values[0] > 0 ? values[0] : Math.max(...values, 1);
+        let runningMin = base;
+
+        const normalized = values.map((value, idx) => {
+          if (idx === 0) {
+            runningMin = base;
+            return base;
+          }
+          runningMin = Math.min(runningMin, value);
+          return runningMin;
+        });
+
+        const pct = normalized.map((value) => +(base ? (value / base) * 100 : 0).toFixed(1));
+        return { normalized, pct };
+      }
+
+      function patchFunnel(el) {
+        if (!el || !window.Plotly || !el.data) return;
+
+        el.data.forEach((trace, idx) => {
+          const shouldTreatAsFunnel = trace.type === 'funnel' || el.id === 'overviewFunnelChart';
+          if (!shouldTreatAsFunnel) return;
+
+          const numericSeries = getNumericSeries(trace);
+          if (!numericSeries) return;
+
+          const { key, values } = numericSeries;
+          const normalizedPack = normalizeFunnelValues(values);
+          if (!normalizedPack) return;
+
+          const { normalized, pct } = normalizedPack;
+          const update = {};
+
+          update[key] = [normalized];
+          update['text'] = [pct.map((value) => `${value}%`)];
+          update['marker.color'] = [funnelStageColors.slice(0, normalized.length)];
+          update['opacity'] = 1;
+
+          if (trace.type === 'funnel') {
+            update['textinfo'] = 'text+value';
+            update['texttemplate'] = '%{text} · %{value:,.0f}';
+            update['connector.line.color'] = '#94A3B8';
+            update['connector.line.width'] = 1.5;
+          } else {
+            update['texttemplate'] = '%{text}';
+            update['textposition'] = 'auto';
+          }
+
+          Plotly.restyle(el, update, [idx]);
+
+          const scaleAxis = key === 'y' ? 'yaxis' : 'xaxis';
+          const layoutUpdate = {};
+          layoutUpdate[scaleAxis] = {
+            range: [0, Math.max(...normalized) * 1.08],
+            showgrid: true,
+            gridcolor: 'rgba(148,163,184,0.12)',
+            zeroline: false,
+            tickfont: { color: '#CBD5E1' }
+          };
+          Plotly.relayout(el, layoutUpdate);
+        });
+      }
+
+      function wrapLabel(label, maxLineLength = 18) {
+        const raw = String(label ?? '').trim();
+        if (!raw || raw.length <= maxLineLength) return raw;
+
+        const normalized = raw
+          .replace(/\s*↔\s*/g, ' ↔ ')
+          .replace(/\s*<->\s*/g, ' ↔ ')
+          .replace(/\s*->\s*/g, ' → ')
+          .replace(/\s*→\s*/g, ' → ')
+          .replace(/\s*\/\s*/g, ' / ')
+          .replace(/\s+/g, ' ')
+          .trim();
+
+        const smartSeparators = [' ↔ ', ' → ', ' / ', ' - '];
+        for (const separator of smartSeparators) {
+          if (normalized.includes(separator)) {
+            return normalized.split(separator).join(`${separator.trim()}<br>`);
+          }
+        }
+
+        const words = normalized.split(' ');
+        const lines = [];
+        let current = '';
+
+        words.forEach((word) => {
+          const nextLine = current ? `${current} ${word}` : word;
+          if (nextLine.length <= maxLineLength) {
+            current = nextLine;
+          } else {
+            if (current) lines.push(current);
+            current = word;
+          }
+        });
+
+        if (current) lines.push(current);
+        return lines.join('<br>');
+      }
+
+      function getAxisCategories(el, axisKey) {
+        if (!el?.data) return [];
+
+        const categories = [];
+        el.data.forEach((trace) => {
+          const values = trace?.[axisKey];
+          if (!Array.isArray(values)) return;
+
+          values.forEach((value) => {
+            if (typeof value !== 'string') return;
+            const trimmed = value.trim();
+            if (trimmed) categories.push(trimmed);
+          });
+        });
+
+        return [...new Set(categories)];
+      }
+
+      function hasHorizontalBars(el) {
+        return Array.isArray(el?.data) && el.data.some((trace) => trace.type === 'bar' && trace.orientation === 'h');
+      }
+
+      function hasLongXAxisLabels(el) {
+        return getAxisCategories(el, 'x').some((label) => label.length > 14 || /↔|→|\//.test(label));
+      }
+
+      function applyWrappedCategoryLabels(el) {
+        if (!el?.data) return;
+
+        const horizontalBarChart = hasHorizontalBars(el);
+        const axisLayout = horizontalBarChart ? 'yaxis' : 'xaxis';
+        const axisKey = horizontalBarChart ? 'y' : 'x';
+        const categories = getAxisCategories(el, axisKey);
+        if (!categories.length) return;
+
+        const hasLongLabels = categories.some((label) => label.length > 16 || /↔|→|\//.test(label));
+        if (!hasLongLabels) return;
+
+        Plotly.relayout(el, {
+          [`${axisLayout}.tickmode`]: 'array',
+          [`${axisLayout}.tickvals`]: categories,
+          [`${axisLayout}.ticktext`]: categories.map((label) => wrapLabel(label, horizontalBarChart ? 22 : 18))
+        });
+      }
+
+
+      function getFunnelStageLabels(trace) {
+        if (Array.isArray(trace?.y) && trace.y.some((value) => typeof value === 'string')) {
+          return trace.y.map((value) => String(value));
+        }
+        if (Array.isArray(trace?.labels) && trace.labels.length) {
+          return trace.labels.map((value) => String(value));
+        }
+        if (Array.isArray(trace?.x) && trace.x.some((value) => typeof value === 'string')) {
+          return trace.x.map((value) => String(value));
+        }
+        return [];
+      }
+
+      function renderFullFunnel(el) {
+        if (!el || !window.Plotly || !Array.isArray(el.data) || !el.data.length) return false;
+
+        const sourceTrace = el.data[0];
+        const numericSeries = getNumericSeries(sourceTrace);
+        if (!numericSeries) return false;
+
+        const labels = getFunnelStageLabels(sourceTrace);
+        const normalizedPack = normalizeFunnelValues(numericSeries.values);
+        if (!normalizedPack) return false;
+
+        const { normalized, pct } = normalizedPack;
+        const stageLabels = labels.length === normalized.length
+          ? labels
+          : normalized.map((_, idx) => `Stage ${idx + 1}`);
+
+        const signature = JSON.stringify({ labels: stageLabels, values: normalized });
+        if (sourceTrace.type === 'funnelarea' && el.__fullFunnelSignature === signature) {
+          return true;
+        }
+
+        el.__fullFunnelSignature = signature;
+
+        Plotly.react(el, [{
+          type: 'funnelarea',
+          labels: stageLabels,
+          values: normalized,
+          text: pct.map((value) => `${value}%`),
+          textinfo: 'label+text+value',
+          texttemplate: '%{label}<br>%{text} · %{value:,.0f}',
+          marker: {
+            colors: funnelStageColors.slice(0, normalized.length),
+            line: { color: '#FFFFFF', width: 2 }
+          },
+          sort: false,
+          direction: 'clockwise',
+          hovertemplate: '<b>%{label}</b><br>Volume: %{value:,.0f}<br>Share: %{text}<extra></extra>',
+          showlegend: false,
+          opacity: 1
+        }], {
+          paper_bgcolor: 'rgba(0,0,0,0)',
+          plot_bgcolor: 'rgba(0,0,0,0)',
+          font: { family: 'Inter, sans-serif', color: '#0F172A' },
+          margin: { t: 24, r: 24, b: 24, l: 24, pad: 8 },
+          hoverlabel: {
+            bgcolor: '#FFFFFF',
+            bordercolor: '#CBD5E1',
+            font: { color: '#0F172A' }
+          }
+        }, { displayModeBar: false, responsive: true });
+
+        return true;
+      }
+
+      function getLegendY(el) {
+        const id = el?.id || '';
+        if (id === 'overviewRegionChart') return -0.34;
+        if (id === 'opsOperatorChart') return -0.16;
+        return -0.2;
+      }
+
+      function getXAxisAngle(el) {
+        const id = el?.id || '';
+        if (id === 'overviewRegionChart') return -18;
+        return hasLongXAxisLabels(el) ? -28 : 0;
+      }
+
+      function getChartMargin(el) {
+        const margin = { t: 24, r: 32, b: 62, l: 72 };
+        const id = el?.id || '';
+
+        if (id === 'overviewDemandChart') {
+          margin.r = 92;
+          margin.l = 76;
+          margin.b = 74;
+        }
+
+        if (id === 'overviewRegionChart') {
+          margin.r = 108;
+          margin.l = 78;
+          margin.b = 148;
+        }
+
+        if (id === 'overviewTopRoutesChart') {
+          margin.l = 190;
+          margin.r = 104;
+          margin.b = 42;
+        }
+
+        if (id === 'opsTargetChart') {
+          margin.l = 170;
+          margin.r = 92;
+          margin.b = 44;
+        }
+
+        if (id === 'opsOperatorChart') {
+          margin.l = 128;
+          margin.r = 84;
+          margin.b = 64;
+        }
+
+        if (id === 'opsOpportunityChart') {
+          margin.l = 86;
+          margin.r = 98;
+          margin.b = 82;
+        }
+
+        if (hasHorizontalBars(el)) {
+          margin.l = Math.max(margin.l, 168);
+          margin.r = Math.max(margin.r, 92);
+          margin.b = Math.min(margin.b, 52);
+        }
+
+        if (hasLongXAxisLabels(el)) {
+          margin.b = Math.max(margin.b, 92);
+        }
+
+        return margin;
+      }
+
+      function styleChart(el) {
+        if (!el || !window.Plotly || !el.data || el.__contrastLock) return;
+        el.__contrastLock = true;
+
+        try {
+          if (el.id === 'overviewFunnelChart') {
+            renderFullFunnel(el);
+            return;
+          }
+
+          patchFunnel(el);
+
+          el.data.forEach((trace, idx) => {
+            const style = getTraceStyle(el, trace, idx);
+            const mode = trace.mode || '';
+            const isScatter = trace.type === 'scatter' || trace.type === 'scattergl';
+
+            if (trace.type === 'funnel' || el.id === 'overviewFunnelChart') {
+              return;
+            }
+
+            if (isScatter) {
+              const scatterUpdate = {
+                opacity: 1,
+                'marker.color': style.color,
+                'marker.line.color': '#0F172A',
+                'marker.line.width': 1.5,
+                cliponaxis: false
+              };
+
+              if (mode.includes('lines')) {
+                scatterUpdate['line.color'] = style.color;
+                scatterUpdate['line.width'] = style.width;
+                scatterUpdate['line.dash'] = style.dash;
+              }
+
+              if (mode.includes('markers') || !mode) {
+                scatterUpdate['marker.size'] = Array.isArray(trace.marker?.size) ? trace.marker.size : 9;
+              }
+
+              if (trace.textposition) {
+                scatterUpdate.textposition = trace.textposition;
+              }
+
+              Plotly.restyle(el, scatterUpdate, [idx]);
+              return;
+            }
+
+            if (trace.type === 'bar') {
+              const isDemandBar = el.id === 'overviewDemandChart';
+              const isHorizontalBar = trace.orientation === 'h';
+              const barUpdate = {
+                'marker.color': style.color,
+                'marker.line.color': '#0F172A',
+                'marker.line.width': isDemandBar ? 0.7 : 1.2,
+                opacity: isDemandBar ? 0.58 : 0.92,
+                cliponaxis: false
+              };
+
+              if (Array.isArray(trace.text) && trace.text.length) {
+                barUpdate.textposition = trace.textposition === 'inside' ? 'inside' : 'outside';
+                barUpdate['textfont.size'] = 11;
+                if (isHorizontalBar) {
+                  barUpdate['textfont.color'] = '#334155';
+                }
+              }
+
+              Plotly.restyle(el, barUpdate, [idx]);
+              return;
+            }
+
+            if (trace.type === 'pie') {
+              const colorCount = Array.isArray(trace.labels) ? trace.labels.length : palette.length;
+              Plotly.restyle(el, {
+                'marker.colors': [Array.from({ length: colorCount }, (_, i) => palette[i % palette.length])],
+                'textfont.color': '#0F172A',
+                opacity: 1
+              }, [idx]);
+              return;
+            }
+
+            if (trace.type === 'heatmap') {
+              Plotly.restyle(el, {
+                colorscale: [heatmapScale],
+                zsmooth: false
+              }, [idx]);
+            }
+          });
+
+          applyWrappedCategoryLabels(el);
+          const margin = getChartMargin(el);
+          const xAxisAngle = getXAxisAngle(el);
+
+          Plotly.relayout(el, {
+            paper_bgcolor: 'rgba(0,0,0,0)',
+            plot_bgcolor: 'rgba(0,0,0,0)',
+            'font.family': 'Inter, sans-serif',
+            'font.color': '#0F172A',
+            'hoverlabel.bgcolor': '#FFFFFF',
+            'hoverlabel.bordercolor': '#CBD5E1',
+            'hoverlabel.font.color': '#0F172A',
+            'legend.orientation': 'h',
+            'legend.y': getLegendY(el),
+            'legend.font.color': '#334155',
+            'legend.font.size': 12,
+            'margin.t': margin.t,
+            'margin.r': margin.r,
+            'margin.b': margin.b,
+            'margin.l': margin.l,
+            'margin.pad': 8,
+            'xaxis.showgrid': true,
+            'xaxis.gridcolor': 'rgba(148,163,184,0.12)',
+            'xaxis.zeroline': false,
+            'xaxis.tickfont.color': '#475569',
+            'xaxis.automargin': true,
+            'xaxis.ticklabeloverflow': 'allow',
+            'xaxis.tickangle': xAxisAngle,
+            'xaxis.title.font.color': '#0F172A',
+            'xaxis.title.standoff': 14,
+            'yaxis.showgrid': true,
+            'yaxis.gridcolor': 'rgba(148,163,184,0.12)',
+            'yaxis.zeroline': false,
+            'yaxis.tickfont.color': '#475569',
+            'yaxis.automargin': true,
+            'yaxis.ticklabeloverflow': 'allow',
+            'yaxis.title.font.color': '#0F172A',
+            'yaxis.title.standoff': 14,
+            'yaxis2.showgrid': false,
+            'yaxis2.zeroline': false,
+            'yaxis2.automargin': true,
+            'yaxis2.ticklabeloverflow': 'allow',
+            'yaxis2.tickfont.color': '#475569',
+            'yaxis2.title.font.color': '#0F172A',
+            'yaxis2.title.standoff': 14,
+            'yaxis2.overlaying': 'y',
+            'yaxis2.side': 'right',
+            'yaxis2.anchor': 'x'
+          });
+        } finally {
+          setTimeout(() => {
+            el.__contrastLock = false;
+          }, 0);
+        }
+      }
+
+      function watchChart(id) {
+        const el = document.getElementById(id);
+        if (!el) return;
+
+        el.on?.('plotly_afterplot', function () {
+          styleChart(el);
+        });
+
+        let attempts = 0;
+        const timer = setInterval(() => {
+          attempts += 1;
+          styleChart(el);
+          if (el.data || attempts > 30) clearInterval(timer);
+        }, 700);
+      }
+
+      window.addEventListener('load', () => chartIds.forEach(watchChart));
+    })();
+  </script>
+
+  <script>
+    (function () {
+      function parseMetric(value) {
+        const raw = (value || '').toString().trim();
+        if (!raw) return 0;
+        const negative = raw.startsWith('-');
+        const cleaned = raw.replace(/,/g, '').replace(/\$/g, '').replace(/₫/g, '').trim();
+        const suffix = cleaned.slice(-1).toLowerCase();
+        let base = parseFloat(cleaned.replace(/[%kmb]/gi, ''));
+        if (!Number.isFinite(base)) base = 0;
+        if (suffix === 'k') base *= 1e3;
+        if (suffix === 'm') base *= 1e6;
+        if (suffix === 'b') base *= 1e9;
+        return negative ? -base : base;
+      }
+
+      function renderOverviewRouteSnapshot() {
+        const table = document.querySelector('#overviewRouteTable tbody');
+        const chartEl = document.getElementById('overviewRouteSnapshotChart');
+        if (!table || !chartEl || !window.Plotly) return false;
+
+        const rows = Array.from(table.querySelectorAll('tr')).map((tr) => {
+          const cells = tr.querySelectorAll('td');
+          if (cells.length < 5) return null;
+          return {
+            route: cells[0].textContent.trim(),
+            sales: parseMetric(cells[2].textContent),
+            conv: parseMetric(cells[3].textContent),
+            fill: parseMetric(cells[4].textContent)
+          };
+        }).filter(Boolean).filter((d) => d.route);
+
+        if (!rows.length) return false;
+
+        rows.sort((a, b) => b.sales - a.sales);
+        const topRows = rows.slice(0, 8);
+        const maxSales = Math.max(...topRows.map((d) => d.sales), 1);
+
+        Plotly.newPlot(chartEl, [{
+          type: 'scatter',
+          mode: 'markers+text',
+          x: topRows.map((d) => d.conv),
+          y: topRows.map((d) => d.fill),
+          text: topRows.map((d) => d.route),
+          textposition: 'top center',
+          textfont: { size: 10, color: '#334155' },
+          customdata: topRows.map((d) => [d.sales]),
+          hovertemplate: '<b>%{text}</b><br>Conversion: %{x:.1f}%<br>Fill rate: %{y:.1f}%<br>Sales: %{customdata[0]:,.0f}<extra></extra>',
+          marker: {
+            size: topRows.map((d) => 18 + (d.sales / maxSales) * 26),
+            color: '#2563EB',
+            opacity: 0.82,
+            line: { color: '#0F172A', width: 1 }
+          }
+        }], {
+          paper_bgcolor: 'rgba(0,0,0,0)',
+          plot_bgcolor: 'rgba(0,0,0,0)',
+          font: { family: 'Inter, sans-serif', color: '#0F172A' },
+          margin: { t: 16, r: 20, b: 52, l: 56 },
+          xaxis: {
+            title: 'Conversion rate (%)',
+            showgrid: true,
+            gridcolor: 'rgba(148,163,184,0.12)',
+            zeroline: false,
+            tickfont: { color: '#475569' }
+          },
+          yaxis: {
+            title: 'Fill rate (%)',
+            showgrid: true,
+            gridcolor: 'rgba(148,163,184,0.12)',
+            zeroline: false,
+            tickfont: { color: '#475569' }
+          },
+          hoverlabel: { bgcolor: '#FFFFFF', bordercolor: '#CBD5E1', font: { color: '#0F172A' } }
+        }, { displayModeBar: false, responsive: true });
+
+        return true;
+      }
+
+      window.addEventListener('load', function () {
+        let attempts = 0;
+        const timer = setInterval(function () {
+          attempts += 1;
+          if (renderOverviewRouteSnapshot() || attempts > 30) clearInterval(timer);
+        }, 700);
+      });
+    })();
+  </script>
+
+</body>
+
+</html>
