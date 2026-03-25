@@ -60,32 +60,6 @@ vexere_dashboard_portfolio/
 └── .nojekyll
 ```
 
-## Deploy to GitHub Pages
-
-1. Create a new GitHub repository.
-2. Upload the entire folder contents to the repository root.
-3. Go to **Settings → Pages**.
-4. Under **Build and deployment**, choose:
-   - **Source**: `Deploy from a branch`
-   - **Branch**: `main` / `/root`
-5. Save.
-6. Wait for GitHub Pages to publish the site.
-
-## Local preview
-
-Because the dashboard loads CSV files with `fetch`, do **not** open `index.html` directly by double-clicking.
-Use a local server instead:
-
-```bash
-python -m http.server 8000
-```
-
-Then open:
-
-```text
-http://localhost:8000
-```
-
 ## Notes
 
 - Date filters are applied on both pages.
